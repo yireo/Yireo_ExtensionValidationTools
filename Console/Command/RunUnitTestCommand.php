@@ -62,10 +62,31 @@ class RunUnitTestCommand extends Command
             return Command::SUCCESS;
         }
 
+        $configurationFile = $this->getConfigurationFile();
+        if ($configurationFile !== '') {
+            return $this->toolRunner->execute(
+                '%s %s -c %s --colors=always %s',
+                [PHP_BINARY, $phpunit, $configurationFile, $modulePath . '/Test/Unit/'],
+                $output
+            );
+        }
+
         return $this->toolRunner->execute(
             '%s %s --colors=always %s',
             [PHP_BINARY, $phpunit, $modulePath . '/Test/Unit/'],
             $output
         );
+    }
+
+    private function getConfigurationFile(): string
+    {
+        foreach (['dev/tests/unit/phpunit.xml', 'dev/tests/unit/phpunit.xml.dist'] as $configurationFile) {
+            $configurationFile = $this->toolRunner->getRootPath($configurationFile);
+            if (is_file($configurationFile)) {
+                return $configurationFile;
+            }
+        }
+
+        return '';
     }
 }
