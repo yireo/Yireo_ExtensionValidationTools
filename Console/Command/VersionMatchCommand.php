@@ -82,7 +82,13 @@ class VersionMatchCommand extends Command
             return Command::FAILURE;
         }
 
-        $installedPackages = $this->composerProvider->getComposerPackages();
+        try {
+            $installedPackages = $this->composerProvider->getComposerPackages();
+        } catch (Exception $e) {
+            $output->writeln('ERROR: ' . OutputSanitizer::sanitize($e->getMessage()));
+            return Command::FAILURE;
+        }
+
         $hasErrors = false;
         foreach ($composerRequirements as $composerRequirement => $composerRequiredVersion) {
             $error = $this->checkRequirement($composerRequirement, $composerRequiredVersion, $installedPackages);
@@ -107,7 +113,7 @@ class VersionMatchCommand extends Command
             return 'Invalid requirement "' . OutputSanitizer::sanitize($composerRequirement) . '"';
         }
 
-        if (preg_match('/^ext-/', $composerRequirement) || $composerRequirement === 'php') {
+        if ($this->isPlatformPackage($composerRequirement)) {
             return '';
         }
 
@@ -144,6 +150,14 @@ class VersionMatchCommand extends Command
             OutputSanitizer::sanitize($composerRequirement),
             OutputSanitizer::sanitize($installedVersion),
             OutputSanitizer::sanitize($composerRequiredVersion)
+        );
+    }
+
+    private function isPlatformPackage(string $packageName): bool
+    {
+        return (bool)preg_match(
+            '/^(php(-64bit|-ipv6|-zts|-debug)?|ext-.+|lib-.+|composer(-plugin-api|-runtime-api)?)$/',
+            $packageName
         );
     }
 }
