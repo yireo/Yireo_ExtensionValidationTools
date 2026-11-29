@@ -120,11 +120,19 @@ class GenerateUnitTestCommand extends Command
             );
         }
 
+        if (interface_exists($className) || trait_exists($className) || enum_exists($className)) {
+            throw new InvalidArgumentException('"' . $className . '" is not a class and can not be instantiated');
+        }
+
         if (!class_exists($className)) {
             throw new InvalidArgumentException('Class "' . $className . '" does not exist');
         }
 
         $reflectionClass = new ReflectionClass($className);
+        if ($reflectionClass->isAbstract()) {
+            throw new InvalidArgumentException('Class "' . $className . '" is abstract and can not be instantiated');
+        }
+
         $fileName = (string)$reflectionClass->getFileName();
         $realFileName = $fileName !== '' ? realpath($fileName) : false;
         if (strpos($reflectionClass->getName(), $namespacePrefix) !== 0
@@ -165,9 +173,11 @@ class GenerateUnitTestCommand extends Command
             $bodyLines = [];
             $bodyLines[] = $targetObjectVar . ' = new ' . $targetObjectName . '();';
             $bodyLines[] = $targetObjectVar . '->' . $targetMethod->getName() . '();';
+            $bodyLines[] = '$this->markTestIncomplete(\'Add assertions for ' . $targetMethod->getName() . '()\');';
 
             $class->addMethod('test' . ucfirst($targetMethod->getName()))
                 ->addComment('Test for ' . $targetClass . '::' . $targetMethod->getName())
+                ->setReturnType('void')
                 ->setBody(implode("\n", $bodyLines));
         }
 
