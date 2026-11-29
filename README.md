@@ -13,20 +13,32 @@
 
 This extension validates the code of other extensions and is complementary to static code analysis tools like PHPCS.
 
-## Example 1: Comparing composer versions
+## Comparing composer versions
+```bash
+bin/magento yireo_extension_validate:version_match /path/to/your/extension/composer.json
+```
 
-    bin/magento extension:validate:version_match /path/to/your/extension/composer.json
-
-This command allows you to scan a given `composer.json` of some extension, without that extension being installed. This allows you to modify the dependencies of that extension, before trying to install the extension (which could save valuable time).
+This command allows you to scan a given `composer.json` of some extension, without that extension being installed. This allows you to modify the dependencies of that extension, before trying to install the extension (which could save valuable time). Platform requirements (`php`, `ext-*`, `lib-*`, `composer-plugin-api` and `composer-runtime-api`) are skipped.
 
 The output should be empty to be successful. When unmatched versions are found, it might look like the following:
 
     ERROR: "magento/framework:103.0.0" does not match required version "^100.1|^101.0|^102.0"
 
-## Example 3: Creating unit tests (@todo: Move this to another module
+## Creating unit tests
 ```bash
-bin/magento extension:validate:generate-unit-test --module Yireo_Webp2 --class '\Yireo\Webp2\Convertor\Convertor'
+bin/magento yireo_extension_validate:generate-unit-test --module Yireo_Webp2 --class '\Yireo\Webp2\Convertor\Convertor'
 ```
+
+This generates a skeleton test (`Test/Unit/`) with an incomplete test method per public method. Existing tests are never overwritten. Interfaces, traits, enums and abstract classes are rejected.
+
+## Running tools for a module
+```bash
+bin/magento yireo_extension_validate:phpcs Yireo_Webp2 9
+bin/magento yireo_extension_validate:phpstan Yireo_Webp2 5
+bin/magento yireo_extension_validate:unit Yireo_Webp2
+```
+
+The binaries `vendor/bin/phpcs`, `vendor/bin/phpstan` and `vendor/bin/phpunit` of the Magento root are used. The unit tests use the Magento configuration `dev/tests/unit/phpunit.xml` (or `phpunit.xml.dist`) when available.
 
 ## Current status
 
