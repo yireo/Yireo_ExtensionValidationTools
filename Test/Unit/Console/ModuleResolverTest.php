@@ -49,6 +49,30 @@ class ModuleResolverTest extends TestCase
         (new ModuleResolver($this->getComponentRegistrar('/does/not/exist')))->getPath('Yireo_Example');
     }
 
+    public function testGetPathRejectsFile(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ModuleResolver($this->getComponentRegistrar(__FILE__)))->getPath('Yireo_Example');
+    }
+
+    public function testGetPathResolvesSymlink(): void
+    {
+        $link = sys_get_temp_dir() . '/yireo-evt-link-' . uniqid();
+        symlink(__DIR__, $link);
+
+        try {
+            $this->assertSame(realpath(__DIR__), (new ModuleResolver($this->getComponentRegistrar($link)))->getPath('Yireo_Example'));
+        } finally {
+            unlink($link);
+        }
+    }
+
+    public function testGetNamespacePrefixRejectsInvalidModuleName(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new ModuleResolver($this->createStub(ComponentRegistrar::class)))->getNamespacePrefix('Yireo\\Example');
+    }
+
     public function testGetNamespacePrefix(): void
     {
         $moduleResolver = new ModuleResolver($this->createStub(ComponentRegistrar::class));

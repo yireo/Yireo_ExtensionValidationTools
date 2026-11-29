@@ -63,6 +63,24 @@ class RunPhpStanCommandTest extends AbstractToolCommandTestCase
         ];
     }
 
+    public function testAcceptsHighestLevel(): void
+    {
+        $this->recordShellCalls();
+
+        $this->assertSame(Command::SUCCESS, $this->getCommandTester()->execute(['module' => 'Yireo_Example', 'level' => '10']));
+        $this->assertSame('10', $this->shellCalls[0][1][3]);
+    }
+
+    public function testFailsWhenPhpStanIsMissing(): void
+    {
+        unlink($this->root . '/vendor/bin/phpstan');
+        $this->shell->expects($this->never())->method('execute');
+
+        $commandTester = $this->getCommandTester();
+        $this->assertSame(Command::FAILURE, $commandTester->execute(['module' => 'Yireo_Example']));
+        $this->assertStringContainsString('Binary "vendor/bin/phpstan" not found', $commandTester->getDisplay());
+    }
+
     public function testReturnsFailureWhenPhpStanFails(): void
     {
         $this->shell->expects($this->once())->method('execute')->willThrowException(

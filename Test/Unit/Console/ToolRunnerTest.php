@@ -3,7 +3,10 @@
 namespace Yireo\ExtensionValidationTools\Test\Unit\Console;
 
 use InvalidArgumentException;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Filesystem\DirectoryList;
+use Magento\Framework\Filesystem\Driver\File;
+use Magento\Framework\Phrase;
 use Magento\Framework\Shell;
 use Magento\Framework\Shell\CommandRenderer;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +49,38 @@ class ToolRunnerTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $toolRunner->getBinary('phpcs');
+    }
+
+    public function testGetRootPathStripsTrailingSlash(): void
+    {
+        $toolRunner = new ToolRunner($this->createStub(Shell::class), $this->getDirectoryList('/var/www/html/'));
+
+        $this->assertSame('/var/www/html/vendor/bin/phpcs', $toolRunner->getRootPath('vendor/bin/phpcs'));
+    }
+
+    public function testGetBinaryReturnsExistingBinary(): void
+    {
+        $root = sys_get_temp_dir() . '/yireo-evt-root-' . uniqid();
+        mkdir($root . '/vendor/bin', 0777, true);
+        touch($root . '/vendor/bin/phpstan');
+
+        $toolRunner = new ToolRunner($this->createStub(Shell::class), $this->getDirectoryList($root));
+        try {
+            $this->assertSame($root . '/vendor/bin/phpstan', $toolRunner->getBinary('phpstan'));
+        } finally {
+            (new File())->deleteDirectory($root);
+        }
+    }
+
+    public function testExecutePrintsOwnMessageWithoutPreviousException(): void
+    {
+        $shell = $this->createStub(Shell::class);
+        $shell->method('execute')->willThrowException(new LocalizedException(new Phrase('Shell is not available')));
+        $toolRunner = new ToolRunner($shell, $this->getDirectoryList(sys_get_temp_dir()));
+        $output = new BufferedOutput();
+
+        $this->assertSame(Command::FAILURE, $toolRunner->execute('true', [], $output));
+        $this->assertStringContainsString('Shell is not available', $output->fetch());
     }
 
     private function getDirectoryList(string $root): DirectoryList

@@ -2,6 +2,9 @@
 
 namespace Yireo\ExtensionValidationTools\Test\Unit\Console\Command;
 
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Phrase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yireo\ExtensionValidationTools\Console\Command\RunCodingStandardCommand;
@@ -43,6 +46,72 @@ class RunCodingStandardCommandTest extends AbstractToolCommandTestCase
         $commandTester = $this->getCommandTester();
         $this->assertSame(Command::FAILURE, $commandTester->execute(['module' => 'Yireo_Example', 'severity' => '7; id']));
         $this->assertStringContainsString('Severity should be an integer', $commandTester->getDisplay());
+    }
+
+    #[DataProvider('getValidSeverities')]
+    public function testAcceptsSeverityBoundaries(string $severity): void
+    {
+        $this->recordShellCalls(['Magento2']);
+
+        $this->assertSame(Command::SUCCESS, $this->getCommandTester()->execute(['module' => 'Yireo_Example', 'severity' => $severity]));
+        $this->assertSame($severity, $this->shellCalls[1][1][2]);
+    }
+
+    public static function getValidSeverities(): array
+    {
+        return [['0'], ['10']];
+    }
+
+    #[DataProvider('getInvalidSeverities')]
+    public function testRejectsInvalidSeverity(string $severity): void
+    {
+        $this->shell->expects($this->never())->method('execute');
+
+        $this->assertSame(Command::FAILURE, $this->getCommandTester()->execute(['module' => 'Yireo_Example', 'severity' => $severity]));
+    }
+
+    public static function getInvalidSeverities(): array
+    {
+        return [['11'], ['abc'], ['-1']];
+    }
+
+    public function testFailsWhenPhpcsIsMissing(): void
+    {
+        unlink($this->root . '/vendor/bin/phpcs');
+        $this->shell->expects($this->never())->method('execute');
+
+        $commandTester = $this->getCommandTester();
+        $this->assertSame(Command::FAILURE, $commandTester->execute(['module' => 'Yireo_Example']));
+        $this->assertStringContainsString('Binary "vendor/bin/phpcs" not found', $commandTester->getDisplay());
+    }
+
+    public function testFailsWhenInstalledStandardsCannotBeDetected(): void
+    {
+        $this->shell->expects($this->once())->method('execute')->willThrowException(
+            new LocalizedException(new Phrase('phpcs <error>crashed</error>'))
+        );
+
+        $commandTester = $this->getCommandTester();
+        $this->assertSame(Command::FAILURE, $commandTester->execute(['module' => 'Yireo_Example']));
+        $this->assertStringContainsString('phpcs <error>crashed</error>', $commandTester->getDisplay());
+    }
+
+    public function testReturnsFailureWhenPhpcsFindsViolations(): void
+    {
+        $calls = 0;
+        $this->shell->expects($this->exactly(2))->method('execute')->willReturnCallback(
+            function () use (&$calls) {
+                if (++$calls === 1) {
+                    return 'Magento2';
+                }
+
+                throw new LocalizedException(new Phrase('Command returned non-zero exit code'), new \Exception('FOUND 2 ERRORS', 2));
+            }
+        );
+
+        $commandTester = $this->getCommandTester();
+        $this->assertSame(Command::FAILURE, $commandTester->execute(['module' => 'Yireo_Example']));
+        $this->assertStringContainsString('FOUND 2 ERRORS', $commandTester->getDisplay());
     }
 
     public function testRejectsUnknownModule(): void
