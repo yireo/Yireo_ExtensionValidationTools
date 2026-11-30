@@ -36,7 +36,7 @@ class GenerateUnitTestCommandTest extends TestCase
         self::$modulePath = (string)realpath(sys_get_temp_dir()) . '/yireo-evt-fixture-' . uniqid();
         foreach (self::FIXTURE_FILES as $file => $code) {
             $namespace = 'Yireo\\EvtFixture\\' . str_replace('/', '\\', dirname($file));
-            @mkdir(self::$modulePath . '/' . dirname($file), 0777, true);
+            (new File())->createDirectory(self::$modulePath . '/' . dirname($file));
             file_put_contents(self::$modulePath . '/' . $file, "<?php\nnamespace " . $namespace . ";\n" . $code);
         }
 

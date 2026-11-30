@@ -7,9 +7,15 @@ export const HYVA_THEME = 'Hyva/default-csp';
 
 export type Theme = 'luma' | 'hyva';
 
-export const categoryUrl = '/gear/watches.html';
+export type CatalogPages = { categoryUrl: string, productUrl: string };
 
-export const productUrl = '/didi-sport-watch.html';
+/**
+ * Luma sample data (magento/sample-data) and Loki sample data (loki-checkout/magento2-sample-data)
+ */
+export const sampleCatalogs: CatalogPages[] = [
+    {categoryUrl: '/gear/watches.html', productUrl: '/didi-sport-watch.html'},
+    {categoryUrl: '/sample-data.html', productUrl: '/loki-sample-mjolnir.html'},
+];
 
 const token = () => process.env.TEST_TOKEN;
 
@@ -77,9 +83,16 @@ export async function expectPageRenders(page: Page, url: string) {
     expect(pageErrors, `JavaScript errors on ${url}`).toEqual([]);
 }
 
-async function skipWithoutSampleData(page: Page) {
-    const response = await page.request.get(productUrl);
-    test.skip(response.status() !== 200, `Luma sample data product "${productUrl}" is not available`);
+async function getSampleCatalog(page: Page): Promise<CatalogPages> {
+    for (const catalog of sampleCatalogs) {
+        const response = await page.request.get(catalog.productUrl);
+        if (response.status() === 200) {
+            return catalog;
+        }
+    }
+
+    test.skip(true, 'No sample data with category and product pages is available');
+    throw new Error('Unreachable');
 }
 
 /**
@@ -98,21 +111,25 @@ export function defineStorefrontTests(theme: Theme) {
     });
 
     test('renders a category page and a product page', async function ({page}) {
-        await skipWithoutSampleData(page);
+        const catalog = await getSampleCatalog(page);
 
-        await expectPageRenders(page, categoryUrl);
+        await expectPageRenders(page, catalog.categoryUrl);
         await expect(page.locator('.product-item-link').first()).toBeVisible();
 
-        await expectPageRenders(page, productUrl);
-        await expect(page.locator('h1').first()).toContainText('Didi Sport Watch');
+        await expectPageRenders(page, catalog.productUrl);
+        await expect(page.locator('h1').first()).not.toBeEmpty();
     });
 
     test('keeps rendering the storefront after running version_match', async function ({page}) {
         const result = runMagento([
             'yireo_extension_validate:version_match',
-            magentoRoot() + '/vendor/magento/framework/composer.json',
+            magentoRoot() + '/vendor/yireo/magento2-extension-validation-tools/composer.json',
         ]);
+        expect(result.output).not.toContain('should be an existing composer.json file');
         expect(result.output).not.toMatch(/Exception|Fatal error/);
+        for (const line of result.output.split('\n').filter(line => line.trim() !== '')) {
+            expect(line, result.output).toMatch(/^ERROR: "[^"]+(:[^"]+)?" (is not found in project|does not match required version)/);
+        }
 
         await expectPageRenders(page, '/');
     });
