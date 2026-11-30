@@ -128,7 +128,7 @@ class VersionMatchCommand extends Command
             return '"' . OutputSanitizer::sanitize($composerRequirement) . '" is not found in project';
         }
 
-        $installedVersion = (string)$matchedInProject['version'];
+        $installedVersion = (string)preg_replace('/\s+[0-9a-f]{7,40}$/', '', (string)$matchedInProject['version']);
         if ($installedVersion === $composerRequiredVersion) {
             return '';
         }

@@ -92,6 +92,22 @@ class VersionMatchCommandTest extends TestCase
         $this->assertSame(Command::SUCCESS, $commandTester->execute(['composer_file' => $this->folder . '/composer.json']));
     }
 
+    public function testIgnoresCommitReferenceOfDevVersions(): void
+    {
+        $composerProvider = $this->createStub(ComposerProvider::class);
+        $composerProvider->method('getComposerPackages')->willReturn([
+            ['name' => 'foo/bar', 'version' => 'dev-main e6f8ac7'],
+            ['name' => 'foo/baz', 'version' => '4.21.x-dev b94d879'],
+        ]);
+
+        $commandTester = $this->getCommandTester(['foo/bar' => '*', 'foo/baz' => '^5.0'], $composerProvider);
+        $this->assertSame(Command::FAILURE, $commandTester->execute(['composer_file' => $this->folder . '/composer.json']));
+        $this->assertSame(
+            'ERROR: "foo/baz:4.21.x-dev" does not match required version "^5.0"',
+            trim($commandTester->getDisplay())
+        );
+    }
+
     public function testSucceedsWithEmptyRequirements(): void
     {
         $commandTester = $this->getCommandTester([]);

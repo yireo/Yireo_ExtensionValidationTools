@@ -11,7 +11,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Yireo\ExtensionValidationTools\Console\Command\VersionMatchCommand;
 use Yireo\ExtensionValidationTools\Test\Integration\Console\FixtureModuleTrait;
 
-final class VersionMatchCommandTest extends TestCase
+class VersionMatchCommandTest extends TestCase
 {
     use FixtureModuleTrait;
 
@@ -34,7 +34,8 @@ final class VersionMatchCommandTest extends TestCase
             'php' => '>=8.1',
             'ext-json' => '*',
             'composer-runtime-api' => '^2.0',
-            'magento/framework' => '*',
+            'composer/semver' => '*',
+            'yireo/magento2-extensionchecker' => '^2.0',
         ]);
 
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode(), $commandTester->getDisplay());
@@ -43,11 +44,11 @@ final class VersionMatchCommandTest extends TestCase
 
     public function testFailsWhenInstalledPackageDoesNotMatch(): void
     {
-        $commandTester = $this->runVersionMatch(['magento/framework' => '^1.0', 'yireo/does-not-exist' => '^1.0']);
+        $commandTester = $this->runVersionMatch(['composer/semver' => '^1.0', 'yireo/does-not-exist' => '^1.0']);
 
         $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
         $this->assertMatchesRegularExpression(
-            '/"magento\/framework:[^"]+" does not match required version "\^1\.0"/',
+            '/"composer\/semver:[^"]+" does not match required version "\^1\.0"/',
             $commandTester->getDisplay()
         );
         $this->assertStringContainsString('"yireo/does-not-exist" is not found in project', $commandTester->getDisplay());
