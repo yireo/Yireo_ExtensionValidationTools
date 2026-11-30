@@ -48,7 +48,7 @@ class RunUnitTestCommandTest extends AbstractToolCommandTestCase
         $this->assertSame(Command::SUCCESS, $this->getCommandTester()->execute(['module' => 'Yireo_Example']));
 
         [$command, $arguments] = $this->shellCalls[0];
-        $this->assertSame('cd %s && %s %s -c %s --colors=always %s', $command);
+        $this->assertSame('cd %s && %s %s -c %s --no-extensions --colors=always %s', $command);
         $this->assertSame(
             [
                 $this->root,

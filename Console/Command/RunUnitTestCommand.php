@@ -65,7 +65,7 @@ class RunUnitTestCommand extends Command
         $configurationFile = $this->getConfigurationFile();
         if ($configurationFile !== '') {
             return $this->toolRunner->execute(
-                '%s %s -c %s --colors=always %s',
+                '%s %s -c %s --no-extensions --colors=always %s',
                 [PHP_BINARY, $phpunit, $configurationFile, $modulePath . '/Test/Unit/'],
                 $output
             );

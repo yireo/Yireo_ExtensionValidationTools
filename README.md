@@ -38,7 +38,7 @@ bin/magento yireo_extension_validate:phpstan Yireo_Webp2 5
 bin/magento yireo_extension_validate:unit Yireo_Webp2
 ```
 
-The binaries `vendor/bin/phpcs`, `vendor/bin/phpstan` and `vendor/bin/phpunit` of the Magento root are used. The unit tests use the Magento configuration `dev/tests/unit/phpunit.xml` (or `phpunit.xml.dist`) when available.
+The binaries `vendor/bin/phpcs`, `vendor/bin/phpstan` and `vendor/bin/phpunit` of the Magento root are used. The unit tests use the Magento configuration `dev/tests/unit/phpunit.xml` (or `phpunit.xml.dist`) when available, without loading PHPUnit extensions.
 
 ## Current status
 
