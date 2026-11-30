@@ -10,7 +10,7 @@ use Yireo\ExtensionValidationTools\Console\Command\GenerateUnitTestCommand;
 use Yireo\ExtensionValidationTools\Console\OutputSanitizer;
 use Yireo\ExtensionValidationTools\Test\Integration\Console\FixtureModuleTrait;
 
-final class GenerateUnitTestCommandTest extends TestCase
+class GenerateUnitTestCommandTest extends TestCase
 {
     use FixtureModuleTrait;
 

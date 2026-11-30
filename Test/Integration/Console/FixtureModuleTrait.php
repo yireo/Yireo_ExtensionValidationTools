@@ -3,6 +3,7 @@
 namespace Yireo\ExtensionValidationTools\Test\Integration\Console;
 
 use Magento\Framework\Component\ComponentRegistrar;
+use Magento\Framework\Filesystem\DirectoryList;
 use Magento\Framework\Filesystem\Driver\File;
 use Magento\TestFramework\Helper\Bootstrap;
 use Symfony\Component\Console\Command\Command;
@@ -63,9 +64,14 @@ trait FixtureModuleTrait
 
     private function assertBinaryExists(string $name): void
     {
-        if (!is_file(BP . '/vendor/bin/' . $name)) {
+        if (!is_file($this->getMagentoRoot() . '/vendor/bin/' . $name)) {
             $this->markTestSkipped('Binary "vendor/bin/' . $name . '" is not installed');
         }
+    }
+
+    private function getMagentoRoot(): string
+    {
+        return rtrim(Bootstrap::getObjectManager()->get(DirectoryList::class)->getRoot(), '/');
     }
 
     /**

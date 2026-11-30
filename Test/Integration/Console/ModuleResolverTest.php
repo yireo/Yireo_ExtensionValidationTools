@@ -9,7 +9,7 @@ use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Yireo\ExtensionValidationTools\Console\ModuleResolver;
 
-final class ModuleResolverTest extends TestCase
+class ModuleResolverTest extends TestCase
 {
     public function testResolvesPathOfThisModule(): void
     {

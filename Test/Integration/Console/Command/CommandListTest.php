@@ -18,7 +18,7 @@ use Yireo\ExtensionValidationTools\Console\Command\RunUnitTestCommand;
 use Yireo\ExtensionValidationTools\Console\Command\VersionMatchCommand;
 use Yireo\ExtensionValidationTools\Console\ToolRunner;
 
-final class CommandListTest extends TestCase
+class CommandListTest extends TestCase
 {
     /**
      * @param class-string<Command> $className

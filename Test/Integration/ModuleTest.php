@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yireo\IntegrationTestHelper\Test\Integration\Traits\AssertModuleIsEnabled;
 use Yireo\IntegrationTestHelper\Test\Integration\Traits\AssertModuleIsRegistered;
 
-final class ModuleTest extends TestCase
+class ModuleTest extends TestCase
 {
     use AssertModuleIsEnabled;
     use AssertModuleIsRegistered;

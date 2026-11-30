@@ -9,16 +9,14 @@ use Symfony\Component\Console\Command\Command;
 use Yireo\ExtensionValidationTools\Console\Command\RunCodingStandardCommand;
 use Yireo\ExtensionValidationTools\Test\Integration\Console\FixtureModuleTrait;
 
-final class RunCodingStandardCommandTest extends TestCase
+class RunCodingStandardCommandTest extends TestCase
 {
     use FixtureModuleTrait;
-
-    private const CODESNIFFER_CONFIG = BP . '/vendor/squizlabs/php_codesniffer/CodeSniffer.conf';
 
     protected function setUp(): void
     {
         $this->assertBinaryExists('phpcs');
-        if (!is_dir(BP . '/vendor/magento/magento-coding-standard')) {
+        if (!is_dir($this->getMagentoRoot() . '/vendor/magento/magento-coding-standard')) {
             $this->markTestSkipped('Package "magento/magento-coding-standard" is not installed');
         }
 
@@ -62,6 +60,8 @@ final class RunCodingStandardCommandTest extends TestCase
 
     private function getCodeSnifferConfig(): ?string
     {
-        return is_file(self::CODESNIFFER_CONFIG) ? (string)file_get_contents(self::CODESNIFFER_CONFIG) : null;
+        $file = $this->getMagentoRoot() . '/vendor/squizlabs/php_codesniffer/CodeSniffer.conf';
+
+        return is_file($file) ? (string)file_get_contents($file) : null;
     }
 }

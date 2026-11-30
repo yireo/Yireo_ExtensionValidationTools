@@ -9,7 +9,7 @@ use Symfony\Component\Console\Command\Command;
 use Yireo\ExtensionValidationTools\Console\Command\RunPhpStanCommand;
 use Yireo\ExtensionValidationTools\Test\Integration\Console\FixtureModuleTrait;
 
-final class RunPhpStanCommandTest extends TestCase
+class RunPhpStanCommandTest extends TestCase
 {
     use FixtureModuleTrait;
 
@@ -27,12 +27,12 @@ final class RunPhpStanCommandTest extends TestCase
 
     public function testSucceedsForCleanModule(): void
     {
-        $hadConfiguration = is_file(BP . '/phpstan.neon');
+        $hadConfiguration = is_file($this->getMagentoRoot() . '/phpstan.neon');
 
         $commandTester = $this->runCommand(RunPhpStanCommand::class, ['module' => $this->fixtureModuleName]);
 
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode(), $commandTester->getDisplay());
-        $this->assertSame($hadConfiguration, is_file(BP . '/phpstan.neon'));
+        $this->assertSame($hadConfiguration, is_file($this->getMagentoRoot() . '/phpstan.neon'));
     }
 
     public function testFailsForModuleWithErrors(): void

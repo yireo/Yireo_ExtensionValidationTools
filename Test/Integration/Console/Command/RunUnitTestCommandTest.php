@@ -9,7 +9,7 @@ use Symfony\Component\Console\Command\Command;
 use Yireo\ExtensionValidationTools\Console\Command\RunUnitTestCommand;
 use Yireo\ExtensionValidationTools\Test\Integration\Console\FixtureModuleTrait;
 
-final class RunUnitTestCommandTest extends TestCase
+class RunUnitTestCommandTest extends TestCase
 {
     use FixtureModuleTrait;
 
