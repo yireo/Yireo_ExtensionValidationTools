@@ -18,7 +18,7 @@ class ToolRunnerTest extends TestCase
 
         $this->assertSame(rtrim($root, '/') . '/composer.json', $toolRunner->getRootPath('composer.json'));
         $this->assertSame(realpath($root), realpath(trim($toolRunner->run('pwd', []))));
-        $this->assertFileExists($toolRunner->getRootPath('app/etc/env.php'));
+        $this->assertFileExists($toolRunner->getRootPath('app/etc/di.xml'));
     }
 
     public function testFindsPhpUnitBinary(): void
