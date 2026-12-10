@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yireo\ExtensionValidationTools\Test\Integration\Console\Command;
 
 use Magento\Framework\Filesystem\Driver\File;
+use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Yireo\ExtensionChecker\Composer\ComposerProvider;
 use Yireo\ExtensionValidationTools\Console\Command\VersionMatchCommand;
 use Yireo\ExtensionValidationTools\Test\Integration\Console\FixtureModuleTrait;
 
@@ -35,7 +37,7 @@ class VersionMatchCommandTest extends TestCase
             'ext-json' => '*',
             'composer-runtime-api' => '^2.0',
             'composer/semver' => '*',
-            'yireo/magento2-extensionchecker' => '^2.0',
+            'yireo/magento2-extensionchecker' => $this->getInstalledConstraint('yireo/magento2-extensionchecker'),
         ]);
 
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode(), $commandTester->getDisplay());
@@ -52,6 +54,20 @@ class VersionMatchCommandTest extends TestCase
             $commandTester->getDisplay()
         );
         $this->assertStringContainsString('"yireo/does-not-exist" is not found in project', $commandTester->getDisplay());
+    }
+
+    private function getInstalledConstraint(string $packageName): string
+    {
+        $composerProvider = Bootstrap::getObjectManager()->get(ComposerProvider::class);
+        $installedVersion = $composerProvider->getVersionByComposerName($packageName);
+        $version = (string)preg_replace('/\s+[0-9a-f]{7,40}$/', '', $installedVersion);
+        $this->assertNotSame('', $version, 'Package "' . $packageName . '" is not installed');
+
+        if (preg_match('/^v?(\d+)\.\d+/', $version, $match) && substr($version, -4) !== '-dev') {
+            return '^' . $match[1] . '.0';
+        }
+
+        return $version;
     }
 
     private function runVersionMatch(array $requirements): CommandTester
