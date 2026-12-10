@@ -12,6 +12,7 @@
     },
     "require-dev": {
         "ext-json": "*",
+        "loki/magento2-functional-tests": "@dev",
         "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0",
         "yireo/magento2-integration-test-helper": "~0.0.24"
     },
