@@ -104,7 +104,7 @@ class VersionMatchCommandTest extends TestCase
         $this->assertSame(Command::FAILURE, $commandTester->execute(['composer_file' => $this->folder . '/composer.json']));
         $this->assertSame(
             'ERROR: "foo/baz:4.21.x-dev" does not match required version "^5.0"',
-            trim($commandTester->getDisplay())
+            trim($commandTester->getDisplay(), " \f\n\r\t\v\x00")
         );
     }
 

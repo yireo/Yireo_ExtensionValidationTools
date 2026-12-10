@@ -17,7 +17,7 @@ class ToolRunnerTest extends TestCase
         $root = Bootstrap::getObjectManager()->get(DirectoryList::class)->getRoot();
 
         $this->assertSame(rtrim($root, '/') . '/composer.json', $toolRunner->getRootPath('composer.json'));
-        $this->assertSame(realpath($root), realpath(trim($toolRunner->run('pwd', []))));
+        $this->assertSame(realpath($root), realpath(trim($toolRunner->run('pwd', []), " \f\n\r\t\v\x00")));
         $this->assertFileExists($toolRunner->getRootPath('app/etc/di.xml'));
     }
 
