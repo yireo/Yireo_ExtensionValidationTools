@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 10 December 2026
+### Added
+- Unit test runner uses Magento's own unit test PHPUnit configuration (dev/tests/unit/phpunit.xml.dist) when available
+- Unit test generator rejects non-instantiable classes (interfaces, abstract classes, traits) and marks generated tests as incomplete
+
+### Fixed
+- `version_match` failed on dev installs reported like "dev-main e6f8ac7" because the commit reference was parsed as a version constraint
+- `version_match` now skips all platform packages and handles Composer errors gracefully
+- Unit test runs always failed because the incompatible Allure PHPUnit extension from Magento's unit test configuration was loaded
+
+### Changed
+- README documents the current command names and available tools
+
 ## [0.0.3] - 25 November 2026
 ### Fixed
 - Shell command injection via the module name, PHPCS severity and PHPStan level arguments; arguments are now escaped and severity/level validated
